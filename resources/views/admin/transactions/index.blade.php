@@ -4,13 +4,15 @@
 @section('page_subtitle', 'Pantau arus kas dan penjualan tiket Anda.')
 
 @section('content')
-{{-- Stats Cards --}}
+@php $user = Auth::user(); @endphp
+
+{{-- Stats Cards (aggregated from full dataset) --}}
 <div class="grid grid-cols-1 md:grid-cols-4 gap-5 mb-8">
     <div class="bg-white rounded-2xl border border-sky-100 shadow-sm p-6">
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-[10px] font-black uppercase tracking-widest text-sky-400">Total Transaksi</p>
-                <h3 class="text-3xl font-black text-blue-900 mt-1">{{ $transactions->total() }}</h3>
+                <h3 class="text-3xl font-black text-blue-900 mt-1">{{ $totalAll }}</h3>
             </div>
             <div class="w-12 h-12 bg-sky-50 rounded-xl flex items-center justify-center">
                 <svg class="w-6 h-6 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -23,7 +25,7 @@
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-[10px] font-black uppercase tracking-widest text-sky-400">Total Pendapatan</p>
-                <h3 class="text-3xl font-black text-blue-900 mt-1">Rp {{ number_format($transactions->sum('total_price'), 0, ',', '.') }}</h3>
+                <h3 class="text-3xl font-black text-blue-900 mt-1">Rp {{ number_format($revenueAll, 0, ',', '.') }}</h3>
             </div>
             <div class="w-12 h-12 bg-sky-50 rounded-xl flex items-center justify-center">
                 <svg class="w-6 h-6 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -36,7 +38,7 @@
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-[10px] font-black uppercase tracking-widest text-sky-400">Sukses</p>
-                <h3 class="text-3xl font-black text-blue-900 mt-1">{{ $transactions->whereIn('status', ['settlement', 'success'])->count() }}</h3>
+                <h3 class="text-3xl font-black text-blue-900 mt-1">{{ $successAll }}</h3>
             </div>
             <div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center">
                 <svg class="w-6 h-6 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -49,7 +51,7 @@
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-[10px] font-black uppercase tracking-widest text-sky-400">Pending</p>
-                <h3 class="text-3xl font-black text-blue-900 mt-1">{{ $transactions->where('status', 'pending')->count() }}</h3>
+                <h3 class="text-3xl font-black text-blue-900 mt-1">{{ $pendingAll }}</h3>
             </div>
             <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center">
                 <svg class="w-6 h-6 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -61,28 +63,33 @@
 </div>
 
 {{-- Search & Filter --}}
+<form action="{{ route('admin.transactions.index') }}" method="GET">
 <div class="bg-white rounded-2xl border border-sky-100 shadow-sm p-5 mb-6 flex flex-col sm:flex-row gap-4 items-center justify-between">
     <div class="flex gap-3 w-full sm:w-auto">
         <div class="relative flex-1 sm:flex-none">
             <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
             </svg>
-            <input type="text" placeholder="Cari pembeli atau event..."
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari pembeli, email, atau order ID..."
                 class="w-full sm:w-72 pl-11 pr-4 py-3 bg-sky-50/50 border border-sky-100 rounded-xl text-sm font-medium text-blue-900 placeholder:text-sky-300 focus:outline-none focus:ring-2 focus:ring-sky-300 focus:border-sky-400 transition">
         </div>
-        <select class="px-4 py-3 bg-sky-50/50 border border-sky-100 rounded-xl text-sm font-medium text-blue-900 focus:outline-none focus:ring-2 focus:ring-sky-300">
+        <select name="status" onchange="this.form.submit()" class="px-4 py-3 bg-sky-50/50 border border-sky-100 rounded-xl text-sm font-medium text-blue-900 focus:outline-none focus:ring-2 focus:ring-sky-300">
             <option value="">Semua Status</option>
-            <option value="success">Success</option>
-            <option value="pending">Pending</option>
+            <option value="success" {{ request('status') === 'success' ? 'selected' : '' }}>Success</option>
+            <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Pending</option>
+            <option value="failed" {{ request('status') === 'failed' ? 'selected' : '' }}>Failed</option>
         </select>
+        <button type="submit" class="px-5 py-3 bg-sky-100 text-blue-900 rounded-xl font-bold text-sm hover:bg-sky-200 transition">Cari</button>
     </div>
-    <button class="w-full sm:w-auto px-6 py-3 bg-blue-900 text-white rounded-xl font-bold text-sm hover:bg-blue-800 transition shadow-sm flex items-center gap-2">
+    <a href="{{ route('admin.transactions.export', request()->query()) }}"
+        class="w-full sm:w-auto px-6 py-3 bg-blue-900 text-white rounded-xl font-bold text-sm hover:bg-blue-800 transition shadow-sm flex items-center gap-2">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
         </svg>
         Export CSV
-    </button>
+    </a>
 </div>
+</form>
 
 {{-- Transactions Table --}}
 <div class="bg-white rounded-2xl border border-sky-100 shadow-sm overflow-hidden">
@@ -93,6 +100,7 @@
                     <th class="px-8 py-5 text-white font-black uppercase text-[10px] tracking-widest">Order ID</th>
                     <th class="px-8 py-5 text-white font-black uppercase text-[10px] tracking-widest">Detail Pembeli</th>
                     <th class="px-8 py-5 text-white font-black uppercase text-[10px] tracking-widest">Event</th>
+                    @if($user->isSuperAdmin())<th class="px-8 py-5 text-white font-black uppercase text-[10px] tracking-widest">Organisasi</th>@endif
                     <th class="px-8 py-5 text-white font-black uppercase text-[10px] tracking-widest">Tgl Transaksi</th>
                     <th class="px-8 py-5 text-white font-black uppercase text-[10px] tracking-widest">Status</th>
                     <th class="px-8 py-5 text-white font-black uppercase text-[10px] tracking-widest text-right">Total Tagihan</th>
@@ -113,6 +121,13 @@
                     <td class="px-8 py-5">
                         <span class="font-semibold text-blue-800">{{ $trx->event->title ?? '-' }}</span>
                     </td>
+                    @if($user->isSuperAdmin())
+                    <td class="px-8 py-5">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-800 text-xs font-bold rounded-full ring-1 ring-blue-100">
+                            {{ $trx->event->organization->name ?? '-' }}
+                        </span>
+                    </td>
+                    @endif
                     <td class="px-8 py-5 text-sm text-sky-400 font-medium">
                         {{ $trx->created_at->format('d M Y, H:i') }}
                     </td>
@@ -140,7 +155,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="6" class="px-8 py-16 text-center">
+                    <td colspan="{{ $user->isSuperAdmin() ? 7 : 6 }}" class="px-8 py-16 text-center">
                         <div class="flex flex-col items-center gap-3">
                             <svg class="w-12 h-12 text-sky-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>

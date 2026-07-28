@@ -7,12 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 class Event extends Model
 {
     protected $fillable = [
-        'category_id', 'title', 'description', 'date',
-        'location', 'price', 'stock', 'poster_path'
-        ];
+        'organization_id', 'category_id', 'title', 'description', 'date',
+        'location', 'price', 'stock', 'poster_path', 'is_approved'
+    ];
 
     protected $casts = [
         'date' => 'datetime',
+        'is_approved' => 'boolean',
     ];
 
     protected $appends = ['image_url'];
@@ -34,6 +35,29 @@ class Event extends Model
     {
         return $this->belongsTo(Category::class);
     }
-    
-        
+
+    public function organization()
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    public function averageRating()
+    {
+        return $this->reviews()->avg('rating');
+    }
+
+    public function transactions()
+    {
+        return $this->hasMany(Transaction::class);
+    }
+
+    public function scopeApproved($query)
+    {
+        return $query->where('is_approved', true);
+    }
 }

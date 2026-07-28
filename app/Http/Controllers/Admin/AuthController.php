@@ -20,7 +20,16 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-            return redirect()->route('admin.dashboard');
+
+            if (Auth::user()->isSuperAdmin()) {
+                return redirect()->route('admin.dashboard');
+            }
+
+            if (Auth::user()->isOrganizer()) {
+                return redirect()->route('admin.dashboard');
+            }
+
+            return redirect()->intended('/');
         }
 
         return back()->withErrors([

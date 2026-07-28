@@ -10,7 +10,7 @@
             <div class="px-8 py-6 bg-slate-50/50 border-b flex flex-wrap gap-4 items-center">
                 <div class="flex-1 min-w-[300px] flex gap-2">
                     <input type="text" placeholder="Cari Order ID, Nama, atau Email..."
-                        class="flex-1 px-5 py-3 rounded-xl border-slate-200 border bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition uppercase text-sm font-medium tracking-wide">
+                        class="flex-1 px-5 py-3 rounded-xl border-slate-200 border bg-white focus:ring-2 focus:ring-blue-500 outline-none transition uppercase text-sm font-medium tracking-wide">
                 </div>
                 <div class="flex gap-2">
                     <select
@@ -31,7 +31,7 @@
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
-                    <thead class="bg-slate-50 text-slate-400 uppercase text-[10px] font-black tracking-widest">
+                    <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] font-black tracking-widest">
                         <tr>
                             <th class="px-8 py-4">Order ID</th>
                             <th class="px-8 py-4">Detail Pembeli</th>
@@ -45,7 +45,7 @@
                         <tr class="hover:bg-slate-50/50 transition">
                             <td class="px-8 py-6">
                                 <span
-                                    class="font-mono font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-lg text-sm">#TRX-99210</span>
+                                    class="font-mono font-bold text-city-blue bg-blue-50 px-3 py-1 rounded-lg text-sm">#TRX-99210</span>
                             </td>
                             <td class="px-8 py-6">
                                 <p class="font-bold text-slate-800">Donni Prabowo</p>
@@ -65,7 +65,7 @@
                                 Rp 155.000
                             </td>
                         </tr>
-                        <tr class="hover:bg-slate-50/50 transition text-slate-400">
+                        <tr class="hover:bg-slate-50/50 transition text-slate-500">
                             <td class="px-8 py-6">
                                 <span
                                     class="font-mono font-bold bg-slate-100 px-3 py-1 rounded-lg text-sm">#TRX-99209</span>
@@ -91,7 +91,7 @@
                         <tr class="hover:bg-slate-50/50 transition">
                             <td class="px-8 py-6">
                                 <span
-                                    class="font-mono font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-lg text-sm">#TRX-99208</span>
+                                    class="font-mono font-bold text-city-blue bg-blue-50 px-3 py-1 rounded-lg text-sm">#TRX-99208</span>
                             </td>
                             <td class="px-8 py-6">
                                 <p class="font-bold text-slate-800">Budi Santoso</p>
@@ -121,7 +121,7 @@
                 <div class="flex gap-2">
                     <button
                         class="px-4 py-2 border rounded-xl hover:bg-white transition text-sm font-bold opacity-50 cursor-not-allowed">Previous</button>
-                    <button class="px-4 py-2 bg-indigo-600 text-white rounded-xl shadow-md text-sm font-bold">1</button>
+                    <button class="px-4 py-2 bg-city-navy text-white rounded-xl shadow-md text-sm font-bold">1</button>
                     <button class="px-4 py-2 border rounded-xl hover:bg-white transition text-sm font-bold">2</button>
                     <button
                         class="px-4 py-2 border rounded-xl hover:bg-white transition text-sm font-bold">Next</button>

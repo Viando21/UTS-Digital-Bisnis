@@ -4,6 +4,8 @@
 @section('page_subtitle', 'Buat dan atur acara seru Anda di sini.')
 
 @section('content')
+@php $user = Auth::user(); @endphp
+
 <div class="mb-5 flex items-center justify-between gap-4">
     <div class="flex-1"></div>
     <a href="{{ route('admin.events.create') }}"
@@ -23,7 +25,9 @@
                     <th class="px-8 py-5 text-white font-black uppercase text-[10px] tracking-widest w-16">No</th>
                     <th class="px-8 py-5 text-white font-black uppercase text-[10px] tracking-widest">Poster</th>
                     <th class="px-8 py-5 text-white font-black uppercase text-[10px] tracking-widest">Event</th>
+                    @if($user->isSuperAdmin())<th class="px-8 py-5 text-white font-black uppercase text-[10px] tracking-widest">Organisasi</th>@endif
                     <th class="px-8 py-5 text-white font-black uppercase text-[10px] tracking-widest">Harga / Stok</th>
+                    <th class="px-8 py-5 text-white font-black uppercase text-[10px] tracking-widest">Status</th>
                     <th class="px-8 py-5 text-white font-black uppercase text-[10px] tracking-widest">Aksi</th>
                 </tr>
             </thead>
@@ -48,9 +52,29 @@
                             {{ \Carbon\Carbon::parse($event->date)->format('d M Y, H:i') }}
                         </p>
                     </td>
+                    @if($user->isSuperAdmin())
+                    <td class="px-8 py-5">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-800 text-xs font-bold rounded-full ring-1 ring-blue-100">
+                            {{ $event->organization->name ?? '-' }}
+                        </span>
+                    </td>
+                    @endif
                     <td class="px-8 py-5">
                         <p class="font-bold text-blue-900">Rp {{ number_format($event->price, 0, ',', '.') }}</p>
                         <p class="text-xs text-sky-400 font-medium mt-0.5">Stok: <span class="font-bold text-blue-800">{{ $event->stock }}</span></p>
+                    </td>
+                    <td class="px-8 py-5">
+                        @if($event->is_approved)
+                            <span class="inline-flex items-center gap-1 px-3 py-1 bg-green-100 text-green-700 rounded-lg text-xs font-bold uppercase">
+                                <span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
+                                Disetujui
+                            </span>
+                        @else
+                            <span class="inline-flex items-center gap-1 px-3 py-1 bg-orange-100 text-orange-700 rounded-lg text-xs font-bold uppercase">
+                                <span class="w-1.5 h-1.5 bg-orange-500 rounded-full"></span>
+                                Menunggu
+                            </span>
+                        @endif
                     </td>
                     <td class="px-8 py-5">
                         <div class="flex gap-2">
@@ -60,6 +84,19 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 00-2 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                 </svg>
                             </a>
+
+                            @if($user->isSuperAdmin() && !$event->is_approved)
+                            <form action="{{ route('admin.events.approve', $event->id) }}" method="POST" class="inline">
+                                @csrf
+                                <button type="submit"
+                                    class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl hover:bg-emerald-600 hover:text-white transition-all duration-200"
+                                    title="Setujui Event">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                </button>
+                            </form>
+                            @endif
 
                             <form action="{{ route('admin.events.destroy', $event->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus acara ini?');">
                                 @csrf
@@ -76,7 +113,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="5" class="px-8 py-16 text-center">
+                    <td colspan="6" class="px-8 py-16 text-center">
                         <div class="flex flex-col items-center gap-3">
                             <svg class="w-12 h-12 text-sky-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>

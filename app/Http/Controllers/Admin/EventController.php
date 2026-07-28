@@ -5,31 +5,31 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class EventController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        // Memakai relasi dan pengaturan limit paginasi (10 entri per halaman)
-        $events = \App\Models\Event::with('category')->latest()->paginate(10);
+        $user = Auth::user();
+        $query = Event::with('category');
+
+        if ($user->isSuperAdmin()) {
+            $query->with('organization');
+        } else {
+            $query->where('organization_id', $user->organization_id);
+        }
+
+        $events = $query->latest()->paginate(10);
         return view('admin.events.index', compact('events'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         $categories = \App\Models\Category::all();
         return view('admin.events.create', compact('categories'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -47,33 +47,36 @@ class EventController extends Controller
             $data['poster_path'] = $request->file('poster')->store('posters', 'public');
         }
 
-        \App\Models\Event::create($data);
+        if (!Auth::user()->isSuperAdmin()) {
+            $data['organization_id'] = Auth::user()->organization_id;
+            $data['is_approved'] = false;
+        }
 
-        return redirect()->route('admin.events.index')->with('success', 'Data Event berhasil ditambahkan.');
+        Event::create($data);
+
+        $message = Auth::user()->isSuperAdmin()
+            ? 'Data Event berhasil ditambahkan.'
+            : 'Event berhasil dibuat. Menunggu persetujuan SuperAdmin untuk publikasi.';
+
+        return redirect()->route('admin.events.index')->with('success', $message);
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Event $event)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Event $event)
     {
+        $this->authorizeAccess($event);
         $categories = \App\Models\Category::all();
         return view('admin.events.edit', compact('event', 'categories'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Event $event)
     {
+        $this->authorizeAccess($event);
+
         $data = $request->validate([
             'category_id' => 'required',
             'title' => 'required|string|max:255',
@@ -84,28 +87,54 @@ class EventController extends Controller
             'stock' => 'required|numeric|min:1',
             'poster' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048'
         ]);
-    
+
         if ($request->hasFile('poster')) {
             if ($event->poster_path) {
                 \Illuminate\Support\Facades\Storage::disk('public')->delete($event->poster_path);
             }
             $data['poster_path'] = $request->file('poster')->store('posters', 'public');
         }
-    
+
+        if (!Auth::user()->isSuperAdmin()) {
+            $data['is_approved'] = false;
+        }
+
         $event->update($data);
-    
-        return redirect()->route('admin.events.index')->with('success', 'Rincian data event berhasil diperbarui.');    
+
+        $message = Auth::user()->isSuperAdmin()
+            ? 'Rincian data event berhasil diperbarui.'
+            : 'Perubahan disimpan. Event perlu disetujui ulang oleh SuperAdmin.';
+
+        return redirect()->route('admin.events.index')->with('success', $message);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Event $event)
     {
+        $this->authorizeAccess($event);
+
         if ($event->poster_path) {
             \Illuminate\Support\Facades\Storage::disk('public')->delete($event->poster_path);
         }
         $event->delete();
         return redirect()->route('admin.events.index')->with('success', 'Data event berhasil dihapus secara permanen.');
+    }
+
+    public function approve(Event $event)
+    {
+        if (!Auth::user()->isSuperAdmin()) {
+            abort(403, 'Hanya SuperAdmin yang dapat menyetujui event.');
+        }
+
+        $event->update(['is_approved' => true]);
+
+        return redirect()->route('admin.events.index')->with('success', 'Event "' . $event->title . '" telah disetujui dan dipublikasikan.');
+    }
+
+    private function authorizeAccess(Event $event)
+    {
+        $user = Auth::user();
+        if (!$user->isSuperAdmin() && $event->organization_id !== $user->organization_id) {
+            abort(403, 'Anda tidak memiliki akses ke event ini.');
+        }
     }
 }

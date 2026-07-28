@@ -1,0 +1,16 @@
+{
+  "name": "AmikomEventHub",
+  "short_name": "AEventHub",
+  "description": "Platform tiket event Amikom — temukan dan beli tiket event kampus",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1C2F5B",
+  "theme_color": "#1C2F5B",
+  "icons": [
+    { "src": "/icon/png/192", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon/png/512", "sizes": "512x512", "type": "image/png" },
+    { "src": "/img/icons/icon-192.svg", "sizes": "192x192", "type": "image/svg+xml" },
+    { "src": "/img/icons/icon-512.svg", "sizes": "512x512", "type": "image/svg+xml" },
+    { "src": "/icon/png/192", "sizes": "192x192", "type": "image/png", "purpose": "maskable" }
+  ]
+}
